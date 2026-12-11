@@ -137,7 +137,7 @@ Full requests: [`daily`](../examples/requests/simulations.daily.json) and [`nati
 }
 ```
 
-`model_id` is required. `time-step` can be omitted and then is inherited from the package. `start-time/end-time` default to the forcing axis boundaries. Inflow is simulated; do not supply an observed inflow as a substitute. Simulations currently always compute both inflow and reservoir level, requiring `outflow_cms` and initial reservoir water level or a matching reservoir state. Only `release_mode: provided` is implemented.
+`model_id` is required. `time-step` can be omitted and then is inherited from the package. `start-time/end-time` default to the forcing axis boundaries. Inflow is simulated; do not supply an observed inflow as a substitute. Without `dispatch`, simulations compute inflow and level from provided `outflow_cms` and an initial level or matching state. Version0.2.0 adds optional manual/rule dispatch, which computes outflow instead; do not combine the two sources. Full requests, reservoir ratings, gate allocation and state rules are in [dispatch.md](dispatch.md).
 
 For daily packages without `state_id`, the input must include the saved warmup count before `start-time`; the model replays those drivers from the saved explicit initial catchment state. With a state, its model/hash/step/curve/time must match exactly. A saved training state cannot be assigned to an arbitrary date. If the state has no water level (e.g. flow-only training), the request must provide it.
 

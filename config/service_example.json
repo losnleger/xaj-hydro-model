@@ -64,6 +64,6 @@
   "warnings": [
     "All example forcing, parameters, area and reservoir curve are synthetic and provide API smoke coverage only.",
     "A real basin requires reviewed area, calendar, PET policy, initial state, parameter bounds and independent observations.",
-    "Reservoir water levels use provided outflow and a synthetic H-V curve; no dispatch rules or gate-opening relation are included."
+    "The startup reservoir is a synthetic provided-outflow example; dispatch requests supply their own complete synthetic or reviewed reservoir configuration."
   ]
 }

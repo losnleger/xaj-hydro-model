@@ -1,3 +1,4 @@
+import csv
 import json
 import math
 import shutil
@@ -41,6 +42,8 @@ def main():
                     ("train-val.daily.arrays.json", "/train-val"),
                     ("train-val.hourly.json", "/train-val"),
                     ("simulations.hourly.json", "/simulations"),
+                    ("simulations.manual.json", "/simulations"),
+                    ("simulations.rule.json", "/simulations"),
                 ]
                 responses = {}
                 for filename, route in cases:
@@ -57,11 +60,23 @@ def main():
                         assert result["series"] == repeated["series"]
                         assert result["inflow"] != repeated["inflow"]
                         assert result["water_balance"]["maximum_balance_residual_m3"] <= 1e-3
+                        if "dispatch" in payload:
+                            assert result["release_mode"] == "dispatch"
+                            assert result["dispatch_validation"] == "limited_numerical_validation"
+                            with open(result["outflow"], newline="", encoding="utf-8") as stream:
+                                outflow_rows = list(csv.DictReader(stream))
+                            with open(result["dispatch"], newline="", encoding="utf-8") as stream:
+                                dispatch_rows = list(csv.DictReader(stream))
+                            assert result["series"]["outflow_cms"] == [float(row["outflow_cms"]) for row in outflow_rows]
+                            assert result["series"]["outflow_cms"] == [float(row["actual_outflow_cms"]) for row in dispatch_rows]
+                            for gate_id, openings in result["series"]["gate_opening_m"].items():
+                                assert openings == [float(row[gate_id + "_opening_m"]) for row in dispatch_rows]
+                            assert result["series"]["inflow_cms"] == responses["simulations.hourly.json"]["series"]["inflow_cms"]
                     responses[filename] = result
                 assert responses["train-val.daily.json"]["series"] == responses["train-val.daily.arrays.json"]["series"]
                 assert responses["train-val.hourly.json"]["model_variant"] == "xaj_hourly_native_multievent_v1"
                 assert responses["simulations.hourly.json"]["time-step"] == "h"
-                print("All five published JSON requests passed through HTTP: daily path/array parity, daily/hourly train-validation and simulation, CSV/response equality and deterministic replay. Synthetic API coverage only.")
+                print("All seven published JSON requests passed through HTTP: daily path/array parity, daily/hourly train-validation, provided/manual/rule simulation, four CSV/response equality and deterministic replay. Synthetic API coverage only.")
             finally:
                 process.terminate()
                 try:

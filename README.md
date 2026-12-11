@@ -1,6 +1,8 @@
 # XAJ Hydro Model
 
-面向可复用流域的**新安江（XAJ）降雨—径流模型**，采用 Fortran 2008 数值核心、C ABI 和 C++17 HTTP 服务。支持逐日率定/验证、原生逐小时多场率定/验证、模型包与状态保存，以及按给定出库流量进行水库库容—水位演算。
+当前版本 **v0.2.0**：[v0.1.0 水文基线](https://github.com/losnleger/xaj-hydro-model/releases/tag/v0.1.0) 保留原功能；v0.2.0加入**通用人工／规则水库调度与XAJ耦合**。版本变化见 [CHANGELOG](CHANGELOG.md)，完整调度请求见 [人工](examples/requests/simulations.manual.json)／[规则](examples/requests/simulations.rule.json)，字段、时轴和状态见 [调度API](docs/dispatch.md)。
+
+面向可复用流域的**新安江（XAJ）降雨—径流模型**，采用 Fortran 2008 数值核心、C ABI 和 C++17 HTTP 服务。支持逐日率定/验证、原生逐小时多场率定/验证、模型包与状态保存，以及给定出库、人工开度或参数化规则驱动的水库出流—库容—水位演算。
 
 > 本软件不是开箱即用的专业预报结论。模型参数、面积、日界、蒸散输入、状态和评价数据须由使用者针对流域审核并率定。`examples/` 中的请求和数据仅为合成 API 冒烟/控制示例，不是实测资料、推荐参数或专业验收证据。
 
@@ -9,9 +11,9 @@
 - XAJ 逐日连续适配核心：三层张力水、蓄满产流、三水源及三支线性汇流；参数/状态/单位见 [`docs/model_notes.md`](docs/model_notes.md)。这是有明确选择和边界的适配版本，不声称逐行复现某一经典实现。
 - 蒸散：日尺度可提供 PET，或在配置允许时由完整气温列采用 Oudin/FAO 适配估算；逐小时模型必须提供完整小时 PET，不能直接把日公式按小时调用。
 - 率定：DE/rand/1/bin 差分进化；日模型目标使用训练期资料 NSE，小时多事件目标为训练事件时长加权 NSE 的等权平均。验证资料不参与寻优；耗尽评价预算不代表优化收敛。
-- 水库：可根据调用者提供的 `outflow_cms`、入流和 H–V 曲线进行水量平衡及水位演算。这里**不包含自动水库调度策略、闸门开度到流量关系或现场控制接口**。
+- 水库：支持给定 `outflow_cms` 回放，以及按人工开度或参数化规则、H-e-Q关系表进行耦合演算。单孔／指定双孔等开度表按实际门组合精确匹配，不自动叠加；目标是时段平均总出流。支持日和原生小时，尚无尾水淹没、启闭速率及现场控制接口。
 - API：`POST /train-val` 和 `POST /simulations`；JSON 中每个变量可用数列、服务端本地 CSV/XLS/XLSX 路径或 HTTP(S) 表格 URL。
-- C 接口：提供日 XAJ、旧日参数转小时和原生小时 XAJ ABI；细节见 [`docs/c_api.md`](docs/c_api.md)。ABI 当前为开发版，尚不承诺跨版本兼容。
+- C 接口：提供日 XAJ、旧日参数转小时、原生小时及独立调度 ABI；细节见 [`docs/c_api.md`](docs/c_api.md)。原14参数/8状态/10输出保持不变，新增调度头文件独立；ABI尚不承诺任意跨版本兼容。
 
 ## 构建与启动
 
@@ -129,7 +131,7 @@ curl.exe --fail-with-body -H "Content-Type: application/json" `
   http://127.0.0.1:8080/simulations
 ```
 
-默认模型 ID 与上面的逐日训练示例相同。forcing 文件内含训练前预热、模拟期间强迫及 `outflow_cms`；服务将返回入流和水位 CSV 路径，以及 `series.time`、`series.time_end`、`series.inflow_cms`、`series.water_level_m` 数组。水位计算要求配置中有有效 H–V 曲线、正确的同基准初始水位和给定出库过程；这只是水量平衡回放，不会推断调度操作。
+默认模型 ID 与上面的逐日训练示例相同。forcing 文件内含训练前预热、模拟期间强迫及 `outflow_cms`；服务返回入流和水位CSV路径及对应数组。这份请求是给定出库回放；新增dispatch请求改由调度引擎计算出流。
 
 ### 原生逐小时多场率定
 
@@ -257,6 +259,50 @@ with urllib.request.urlopen(http_request, timeout=120) as response:
 print(result["model_id"], result["metrics"])
 ```
 
+### 人工／规则调度与水文模型耦合
+
+先运行上述日训练和小时训练，再提交完整的 [simulations.manual.json](examples/requests/simulations.manual.json) 或 [simulations.rule.json](examples/requests/simulations.rule.json)。一次请求完成XAJ入流→开度/规则→出流→水位库容，不需要另填离线计划文件。
+
+```powershell
+curl.exe --fail-with-body -H "Content-Type: application/json" --data-binary "@examples/requests/simulations.manual.json" http://127.0.0.1:8080/simulations
+curl.exe --fail-with-body -H "Content-Type: application/json" --data-binary "@examples/requests/simulations.rule.json" http://127.0.0.1:8080/simulations
+```
+
+人工请求的控制部分为：
+
+```json
+{
+  "dispatch": {
+    "type": "manual",
+    "parameters": {"gate_opening_m": {"gate_1": 0.5, "gate_2": 0.5}}
+  }
+}
+```
+
+规则请求的控制部分为：
+
+```json
+{
+  "dispatch": {
+    "type": "rule",
+    "parameters": {
+      "gate_allocation": {"gate_ids": ["gate_1", "gate_2"], "mode": "equal_opening"},
+      "on_unreachable_target": "error",
+      "rules": [
+        {"id": "example_release", "when": {"water_level_m": {"gte": 95.0}}, "action": {"target_outflow_cms": 0.5}}
+      ],
+      "default_action": {"target_outflow_cms": 0.0}
+    }
+  }
+}
+```
+
+以上仅展示控制部分；完整JSON另含model_id、forcing、初始化和完整reservoir（HVA曲线、门尺寸/门号、单孔/双孔关系、基准及约束），已保存在链接文件。开度支持常数、数组或两列CSV/Excel路径/URL；规则条件基于期初水位和当期预测平均入流，按顺序首条命中。
+
+开启dispatch后不填写dataset.outflow_cms或reservoir.release_mode。响应同时保留inflow/outflow/water_level/dispatch四CSV路径与流量、水位、库容、各门开度、命中规则/关系数列及守恒诊断。省略dispatch继续旧流程。公开调度示例的库容曲线与原给定出库示例是两套明确合成配置，不混用几何。
+
+升级：v0.2.0在固定数值源哈希护栏内允许v0.1.0公开模型包及原生小时状态接续，并保留包内容/输入策略/曲线/时间检查。新调度状态是独立dispatch-1，旧给定出库状态不能直接当调度初态。源码及工程门禁说明见 [dispatch_validation.md](docs/dispatch_validation.md)，所有专业状态仍按模型/调度范围解释。
+
 ## 科学解释、来源与验证边界
 
 逐日和小时核心是带明确状态与参数语义的 XAJ 适配，不声称与所有原始版本、传统程序或文献实现逐值相同。该适配记录了取舍、状态转移、单位、数值限制和冲突来源，见 [`docs/model_notes.md`](docs/model_notes.md)。方法依据、论文来源及依赖版本见 [`docs/references.md`](docs/references.md)。项目独立实现数值逻辑；数学关系核查参考的 MIT 项目没有移植代码。
@@ -273,6 +319,7 @@ print(result["model_id"], result["metrics"])
 - `config/`：可运行的合成服务示例配置，不代表具体水库。
 - `examples/`：新流域模板、合成 CSV 和可提交 API 请求。
 - `tests/`：数值单元、边界、守恒、状态续接和合成 HTTP 集成测试。
+- `dataProcessing/`：原生C++标准泄流表质量核查工具；构建后为 `reservoir_table_audit table.csv provenance.json`，不替代原件或批准核验。
 
 ## 免责声明
 

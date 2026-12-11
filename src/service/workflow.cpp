@@ -238,7 +238,12 @@ Json response_series(const Dataset &data, const std::vector<double> &outputs, si
 
 bool compatible_implementation(const Json &model) {
     auto implementation = model.value("implementation_sha256", "");
-    return model.at("core_abi") == gh_abi_version() && implementation == HYDRO_IMPLEMENTATION_SHA256;
+    return model.at("core_abi") == gh_abi_version() && compatible_hourly_implementation(implementation);
+}
+
+bool compatible_hourly_implementation(const std::string &implementation) {
+    return implementation == HYDRO_IMPLEMENTATION_SHA256 ||
+        (std::string(HYDRO_COMPATIBLE_PUBLIC_V010_SHA256).size() == 64 && implementation == HYDRO_COMPATIBLE_PUBLIC_V010_SHA256);
 }
 
 Json model_table_configuration(const Json &model) {
@@ -571,7 +576,7 @@ Json Workflow::simulate_hourly(const Json &request, const std::string &run_id) {
         auto prior = read_json(safe_path(root, fs::path("outputs/states") / (prior_id + ".json")));
         require(prior.at("model_id") == model_id && prior.at("model_sha256") == model_hash && prior.at("time-step") == "h" &&
             prior.at("schema_version") == "0.1" && prior.at("curve_sha256") == reservoir.at("curve_sha256") &&
-            prior.at("hourly_implementation_sha256") == HYDRO_IMPLEMENTATION_SHA256 &&
+            compatible_hourly_implementation(prior.at("hourly_implementation_sha256")) &&
             prior.at("adaptation_sha256") == digest(adaptation.dump()) && prior.at("other_net_volume_m3_per_step") == other_net,
             "STATE_MODEL_MISMATCH", "Hourly state contract, forcing policy or reservoir boundary differs", "state_id", 409);
         require(parse_time(prior.at("time")) == start, "STATE_TIME_MISMATCH", "Hourly state time must equal start", "state_id", 409);
@@ -642,7 +647,10 @@ Json Workflow::simulate_hourly(const Json &request, const std::string &run_id) {
 Json Workflow::execute(const std::string &route, const Json &request, const std::string &run_id) {
     require(request.is_object(), "INVALID_JSON", "Top-level JSON must be object", "", 400);
     if (route == "/train-val") return train(request,run_id);
-    if (route == "/simulations") return simulate(request,run_id);
+    if (route == "/simulations") {
+        if (request.contains("dispatch")) return simulate_dispatch(request,run_id);
+        return simulate(request,run_id);
+    }
     throw Failure(404,"ROUTE_NOT_FOUND","Unknown business route");
 }
 }

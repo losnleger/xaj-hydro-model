@@ -1,0 +1,9 @@
+{
+  "source": "Synthetic Q=0.02*(H-80)*opening per gate; authored API/numerical fixture only",
+  "water_level_datum": "synthetic_example_only",
+  "flow_unit": "m3/s",
+  "gate_ids": ["gate_1"],
+  "opening_mode": "single",
+  "hydraulic_condition": "synthetic free-outflow assumption",
+  "approval_status": "synthetic_not_professionally_approved"
+}

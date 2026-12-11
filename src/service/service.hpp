@@ -39,6 +39,8 @@ void write_text(const fs::path &path, const std::string &value);
 fs::path safe_path(const fs::path &root, const fs::path &value);
 std::vector<std::vector<std::string>> parse_csv(const std::string &bytes);
 std::string read_table_csv(const fs::path &root, const std::string &location, Json &source);
+std::vector<std::vector<std::string>> read_static_table(const fs::path &root,
+    const std::string &location, Json &source, std::string &bytes);
 
 struct Dataset {
     int64_t step_seconds = day_seconds;
@@ -66,6 +68,7 @@ Json reservoir_run(const Dataset &data, const std::vector<double> &outputs, size
 Json response_series(const Dataset &data, const std::vector<double> &outputs, size_t run_begin,
     size_t begin, size_t end, const Json &reservoir_result);
 bool compatible_implementation(const Json &model);
+bool compatible_hourly_implementation(const std::string &implementation);
 Json model_table_configuration(const Json &model);
 std::string inflow_csv(const Dataset &data, const std::vector<double> &outputs, size_t run_begin, size_t begin, size_t end);
 Json state_package(const std::string &model_id, const Json &model, int64_t time,
@@ -76,6 +79,7 @@ class Workflow {
     Json configuration;
     Json train(const Json &request, const std::string &run_id);
     Json simulate(const Json &request, const std::string &run_id);
+    Json simulate_dispatch(const Json &request, const std::string &run_id);
     Json simulate_hourly(const Json &request, const std::string &run_id);
     Json train_hourly(const Json &request, const std::string &run_id);
     Json simulate_fitted_hourly(const Json &request, const std::string &run_id, const Json &model);

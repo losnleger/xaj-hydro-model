@@ -1,5 +1,7 @@
 # Public-source Publication Validation
 
+This document records the original **v0.1.0** publication. For the current v0.2.0 coupled-dispatch release, actual builds, tests, compatibility checks and limitations are recorded in [dispatch_validation.md](dispatch_validation.md). Statements below about seven tests and lack of dispatch describe v0.1.0 only.
+
 Date: 2026-12-11. Task type: `adapt` (standalone repository packaging, documentation and test/example isolation). The numerical model was not recalibrated or redesigned for this publication.
 
 ## Preserved numerical implementation

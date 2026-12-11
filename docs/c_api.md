@@ -11,6 +11,18 @@
 - 成功返回 `GH_OK`；失败返回错误码，输出数值无效。错误文本是ASCII（UTF-8子集）、NUL结束，写入调用方 `error` 缓冲区；容量不足截断，容量0或NULL不写消息，不改变错误码。
 - 所有计算函数拒绝非有限输入。没有进程终止、隐式文件读写、全局可变状态或默认水库参数。
 
+新增调度表的Q节点允许NaN作为缺失掩膜，这是有限强迫输入规则之外的明确例外；不允许Inf，不把缺失当零。
+
+## 独立调度 ABI（产品v0.2.0）
+
+头文件 `include/hydro_dispatch.h`，`gh_dispatch_abi_version()`=1，`gh_discharge_table_size()`用于核对结构大小。原水文ABI版本/参数/状态/输出不变。表结构为H/e轴计数和三double指针，Q按 `flows[opening_index*level_count+level_index]` 存储，每开度连续存所有H节点。
+
+`gh_dispatch_lookup`执行有效单元双线性查值；`gh_dispatch_select`输入各门开度、关系int64门位掩膜及mode（1单门、2等开度门组），输出从0开始关系下标，全关为−1；`gh_dispatch_conditions`比较码1/2/3/4=gt/gte/lt/lte，AND输出0/1。
+
+`gh_dispatch_step`输入H(m)/S(m³)、初H、平均Qin/其他出口Q(m³/s)、本步净水量(m³)、dt秒、开度(m)、目标均流(m³/s)、开度上下界及4个limits。target<0表示固定开度；target≥0反算全库平均总出流。limits依次Hmin/Hmax/Qmin/Qmax。dt在(0,86400]，日/小时服务调用分别86400/3600。
+
+result至少11个double：期末H、期末S、平均总Q、平均闸门Q、实际开度、守恒残差m³、内部Hmin、内部Hmax、内部总Qmax、内部总Qmin、子步数；以头文件GH_DISPATCH_*常量为准。step成功才发布结果，错误时输出无效。闭闸可不传表；开门或正目标反算须有效表。数值设置、状态和边界见 [dispatch.md](dispatch.md) 与 [dispatch_theory.md](dispatch_theory.md)。
+
 |函数|输入/输出约定|
 |---|---|
 |`gh_rng_sequence`|seed在1..2147483646，count在1..10000000；输出count个int32_t状态。|

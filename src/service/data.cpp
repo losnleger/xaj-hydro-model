@@ -350,6 +350,20 @@ std::string read_table_csv(const fs::path &root, const std::string &location, Js
     return bytes;
 }
 
+std::vector<std::vector<std::string>> read_static_table(const fs::path &root,
+    const std::string &location, Json &source, std::string &bytes) {
+    bool remote = location.rfind("http://",0) == 0 || location.rfind("https://",0) == 0;
+    auto path = remote ? fs::path() : local_input_path(root,location);
+    bytes = remote ? download(location) : read_local_table(path);
+    source = {{"kind",remote ? "http_static_table" : "local_static_table"},
+        {"sha256",digest(bytes)},{"bytes",bytes.size()}};
+    source[remote ? "url" : "path"] = remote ? location : path.string();
+    if (bytes.compare(0,2,"PK") == 0) return read_xlsx(bytes);
+    if (bytes.compare(0,8,"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1") == 0) return read_xls(bytes);
+    require(bytes.find('\0') == std::string::npos,"UNSUPPORTED_TABLE","Expected CSV, XLSX or XLS","reservoir",415);
+    return parse_csv(bytes);
+}
+
 Dataset load_dataset(const Json &request, bool training, const fs::path &root, const Json &table_configuration, int64_t step_seconds) {
     require(request.is_object(), "INVALID_FIELD", "dataset must be object", "dataset", 400);
     Dataset result;

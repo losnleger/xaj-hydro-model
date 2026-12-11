@@ -1,0 +1,40 @@
+{
+  "model_id": "xaj_hourly_demo_v1",
+  "time-step": "h",
+  "dataset": {
+    "precip_mm": "examples/data/event_val_hourly.csv",
+    "pet_mm": "examples/data/event_val_hourly.csv"
+  },
+  "initialization": {
+    "dataset": {
+      "precip_mm": "examples/data/event_val_daily_init.csv",
+      "pet_mm": "examples/data/event_val_daily_init.csv"
+    }
+  },
+  "reservoir": {
+    "config_id": "synthetic_reservoir_dispatch_v1",
+    "initial_water_level_m": 100.0,
+    "water_level_datum": "synthetic_example_only",
+    "curve_path": "examples/data/reservoir_demo_curve.csv",
+    "design_flood_level_m": 120.0,
+    "other_outflow_cms": 0.0,
+    "other_net_volume_m3_per_step": 0.0,
+    "other_net_basis": "Explicit synthetic zero exchange; not observed reservoir loss",
+    "gates": [
+      {"id":"gate_1","width_m":5.0,"height_m":4.0,"sill_elevation_m":80.0,"min_opening_m":0.0,"max_opening_m":4.0},
+      {"id":"gate_2","width_m":5.0,"height_m":4.0,"sill_elevation_m":80.0,"min_opening_m":0.0,"max_opening_m":4.0}
+    ],
+    "discharge_relations": [
+      {"id":"single_gate_1","gate_ids":["gate_1"],"opening_mode":"single","hydraulic_condition":"free_outflow","path":"examples/data/discharge_demo_single.csv"},
+      {"id":"single_gate_2","gate_ids":["gate_2"],"opening_mode":"single","hydraulic_condition":"free_outflow","path":"examples/data/discharge_demo_single.csv"},
+      {"id":"two_gates_equal","gate_ids":["gate_1","gate_2"],"opening_mode":"equal","hydraulic_condition":"free_outflow","path":"examples/data/discharge_demo_double.csv"}
+    ],
+    "discharge_matching": {"mode":"auto","allow_single_gate_sum":false,"out_of_range":"error"},
+    "limits": {"min_water_level_m":80.0,"max_water_level_m":140.0,"min_outflow_cms":0.0,"max_outflow_cms":1000.0,"on_violation":"error"}
+  },
+  "dispatch": {
+    "type": "manual",
+    "parameters": {"gate_opening_m":{"gate_1":0.5,"gate_2":0.5}}
+  },
+  "save_path": {"inflow":null,"outflow":null,"water_level":null,"dispatch":null}
+}

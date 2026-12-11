@@ -7,11 +7,11 @@
 int main(int argument_count, char **arguments) {
     using namespace hydro;
     if (argument_count == 2 && std::string(arguments[1]) == "--version") {
-        std::cout << "hydro_model 0.1.0 development; C ABI " << gh_abi_version() << '\n';
+        std::cout << "hydro_model " << HYDRO_VERSION << "; C ABI " << gh_abi_version() << '\n';
         return 0;
     }
     if (argument_count == 2 && std::string(arguments[1]) == "--capabilities") {
-        std::cout << R"({"stage":"native_daily_and_hourly_api","optimizer":"DE/rand/1/bin","continuous_daily_xaj":true,"http_api":true,"routes":["POST /train-val","POST /simulations"],"inputs":["arrays","local_CSV_XLSX_XLS","CSV_URL","XLSX_URL","XLS_URL"],"response_series":true,"basin_configuration":true,"time_steps":["d","h"],"calibration_time_steps":["d","h"],"hourly_modes":["exploratory_daily_parameter_transfer","native_hourly_multievent_calibration"],"professional_acceptance":"per_model_record"})" << '\n';
+        std::cout << R"({"version":")" << HYDRO_VERSION << R"(","stage":"native_daily_hourly_dispatch_api","optimizer":"DE/rand/1/bin","continuous_daily_xaj":true,"http_api":true,"routes":["POST /train-val","POST /simulations"],"inputs":["arrays","local_CSV_XLSX_XLS","CSV_URL","XLSX_URL","XLS_URL"],"response_series":true,"basin_configuration":true,"time_steps":["d","h"],"calibration_time_steps":["d","h"],"hourly_modes":["exploratory_daily_parameter_transfer","native_hourly_multievent_calibration"],"dispatch":{"types":["manual","rule"],"time_steps":["d","native_h"],"relation_matching":"exact_gate_set","single_gate_sum":false,"validation":"limited_numerical"},"professional_acceptance":"per_model_and_dispatch_scope"})" << '\n';
         return 0;
     }
     try {

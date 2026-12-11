@@ -425,7 +425,7 @@ Json Workflow::train_hourly(const Json &request, const std::string &run_id) {
 
 Json Workflow::simulate_fitted_hourly(const Json &request, const std::string &run_id, const Json &model) {
     require(model.at("model_variant") == fitted_variant && model.at("parameter_semantics") == "native_hourly" &&
-        model.at("implementation_sha256") == HYDRO_IMPLEMENTATION_SHA256, "MODEL_VERSION_MISMATCH", "Fitted hourly model implementation differs", "model_id", 409);
+        compatible_hourly_implementation(model.at("implementation_sha256")), "MODEL_VERSION_MISMATCH", "Fitted hourly model implementation differs", "model_id", 409);
     std::string model_id = model.at("model_id");
     auto config = model.at("configuration");
     auto data = load_dataset(request.at("dataset"),false,root,model_table_configuration(model),3600);
@@ -455,7 +455,7 @@ Json Workflow::simulate_fitted_hourly(const Json &request, const std::string &ru
         std::string state_id = request.at("state_id"); check_id(state_id,"state_id");
         auto state = read_json(safe_path(root,fs::path("outputs/states") / (state_id + ".json")));
         require(state.at("model_id") == model_id && state.at("model_sha256") == digest(model.dump()) && state.at("time-step") == "h" &&
-            state.at("model_variant") == fitted_variant && state.at("hourly_implementation_sha256") == HYDRO_IMPLEMENTATION_SHA256 &&
+            state.at("model_variant") == fitted_variant && compatible_hourly_implementation(state.at("hourly_implementation_sha256")) &&
             state.at("curve_sha256") == reservoir.at("curve_sha256") && state.at("input_policy_sha256") == digest(model.at("input_policy").dump()) &&
             state.at("other_net_volume_m3_per_step") == reservoir.at("other_net_volume_m3_per_step"),
             "STATE_MODEL_MISMATCH", "State model, implementation, curve or input policy differs", "state_id", 409);
