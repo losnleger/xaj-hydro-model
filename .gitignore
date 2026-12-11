@@ -1,0 +1,9 @@
+/build/
+/outputs/
+/validation/
+*.mod
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.env

@@ -1,0 +1,12 @@
+{
+  "model_variant": "xaj_daily_3source_linear_v1",
+  "purpose": "uncalibrated numerical integration check only",
+  "time_step_seconds": 86400,
+  "parameter_names": ["K", "B", "IM", "UM", "LM", "DM", "C", "SM", "EX", "KI", "KG", "CS", "CI", "CG"],
+  "parameters": [1.0, 0.3, 0.02, 15.0, 85.0, 20.0, 0.14, 20.0, 1.5, 0.35, 0.35, 0.2, 0.7, 0.985],
+  "state_names": ["WU", "WL", "WD", "F", "FR", "XS", "XI", "XG"],
+  "initial_state": [5.0, 50.0, 10.0, 1.0, 0.1, 0.0, 0.0, 0.0],
+  "calibrated": false,
+  "initial_state_basis": "explicit development scenario, not an observed state or automatic warmup",
+  "parameter_basis": "development scenario; original tension example capacities and typical experimental recession choices; not generic calibrated bounds"
+}

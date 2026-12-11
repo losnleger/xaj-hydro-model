@@ -1,0 +1,22 @@
+{
+  "model_id": "xaj_hourly_demo_v1",
+  "dataset": {
+    "precip_mm": "examples/data/event_val_hourly.csv",
+    "pet_mm": "examples/data/event_val_hourly.csv",
+    "outflow_cms": "examples/data/event_val_hourly.csv"
+  },
+  "initialization": {
+    "dataset": {
+      "precip_mm": "examples/data/event_val_daily_init.csv",
+      "pet_mm": "examples/data/event_val_daily_init.csv"
+    }
+  },
+  "reservoir": {
+    "initial_water_level_m": 100.0,
+    "release_mode": "provided"
+  },
+  "save_path": {
+    "inflow": null,
+    "water_level": null
+  }
+}

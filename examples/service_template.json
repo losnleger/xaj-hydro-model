@@ -1,0 +1,55 @@
+{
+  "schema_version": "0.1",
+  "purpose": "new basin template; fill required nulls and review all engineering assumptions before use",
+  "basin_id": "basin_new",
+  "basin_name": "填写流域名称",
+  "model_variant": "xaj_daily_3source_linear_v1",
+  "time-step": "d",
+  "time_step_seconds": 86400,
+  "state_names": ["WU", "WL", "WD", "F", "FR", "XS", "XI", "XG"],
+  "validation_scope": "new_basin_pending_validation",
+  "professional_acceptance": "per_model_record",
+  "area_km2": null,
+  "area_basis": "填写资料来源、版本和有效计算面积/库面口径",
+  "latitude_deg": null,
+  "pet_method": "provided_or_oudin",
+  "calendar_utc_offset_minutes": 480,
+  "calendar_basis": "示例为固定UTC+08；按当地确认日界配置，不能只按所在电脑时区",
+  "latent_heat_mj_kg": 2.45,
+  "forcing_table": {
+    "time_column": "datetime",
+    "value_columns": {"precip_mm": "precip", "pet_mm": "pet", "temp_c": "temp", "inflow_cms": "inflow", "outflow_cms": "outflow", "water_level_m": "water_level"}
+  },
+  "initial_state": [0, 0, 0, 0, 0, 0, 0, 0],
+  "initial_state_basis": "示例干初态；需选合适预热期，不代表当地实测状态",
+  "parameter_names": ["K", "B", "IM", "UM", "LM", "DM", "C", "SM", "EX", "KI", "KG", "CS", "CI", "CG"],
+  "initial_parameters": [1, 0.3, 0.02, 15, 85, 20, 0.14, 20, 1.5, 0.35, 0.35, 0.2, 0.7, 0.985],
+  "lower": [0.5, 0.1, 0, 5, 50, 10, 0.05, 10, 0.5, 0.05, 0.05, 0, 0.4, 0.9],
+  "upper": [1.5, 0.6, 0.15, 30, 120, 60, 0.3, 40, 2.5, 0.45, 0.45, 0.8, 0.95, 0.999],
+  "parameter_bounds_basis": "仅示范配置格式的工程搜索盒；新流域必须审核，不是通用专业推荐边界",
+  "calibration": {
+    "population_size": 80,
+    "max_evaluations": 16000,
+    "seed": 12345,
+    "mutation_factor": 0.7,
+    "crossover_probability": 0.9
+  },
+  "hourly_calibration": {
+    "parameter_semantics": "native_hourly",
+    "objective": "mean_event_duration_weighted_1_minus_nse",
+    "tune_parameters": ["SM", "EX", "KI", "KG", "CS", "CI", "CG"],
+    "lower": [0.5, 0.1, 0, 5, 50, 10, 0.05, 0.1, 0.1, 0.00001, 0.000001, 0, 0.4, 0.9],
+    "upper": [1.5, 0.6, 0.15, 30, 120, 60, 0.3, 80, 3, 0.12, 0.08, 0.99, 0.9999, 0.99999],
+    "parameter_bounds_basis": "illustrative hourly search box only; review before use with a real basin",
+    "initialization": "independent candidate daily-equivalent replay followed by native hourly drivers"
+  },
+  "reservoir": {
+    "config_id": "reservoir_new_v001",
+    "curve_path": "dataset/table/reservoir/level_storage_area.csv",
+    "water_level_datum": "填写统一高程基准及来源",
+    "design_flood_level_m": null,
+    "other_net_volume_m3_per_step": null,
+    "other_net_basis": "填写每步净入水量的来源/情景，正号入库；0也须明确依据"
+  },
+  "warnings": ["新流域参数、初态、日界、驱动代表性、流量定义与水库边界尚未审核；不得沿用其他流域的验收结果。"]
+}

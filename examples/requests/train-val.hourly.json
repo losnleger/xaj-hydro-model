@@ -1,0 +1,59 @@
+{
+  "time-step": "h",
+  "warmup": true,
+  "warmup-time": 48,
+  "base_model_id": "xaj_daily_demo_v1",
+  "tune_parameters": [
+    "CS"
+  ],
+  "train-start-time": "2020-01-11T00:00:00+08:00",
+  "train-end-time": "2020-02-10T00:00:00+08:00",
+  "val-start-time": "2020-02-10T00:00:00+08:00",
+  "val-end-time": "2020-02-12T00:00:00+08:00",
+  "input_policy": {
+    "forcing_interval": "start",
+    "pet_policy": "provided_synthetic_hourly",
+    "daily_start_hour_local": 0,
+    "utc_offset_minutes": 480,
+    "basis": "synthetic API example only"
+  },
+  "reservoir": {
+    "other_net_volume_m3_per_step": 0,
+    "other_net_basis": "explicit synthetic zero exchange"
+  },
+  "events": [
+    {
+      "id": "event_train",
+      "role": "train",
+      "dataset": {
+        "precip_mm": "examples/data/event_train_hourly.csv",
+        "pet_mm": "examples/data/event_train_hourly.csv",
+        "inflow_cms": "examples/data/event_train_hourly.csv"
+      },
+      "initialization": {
+        "dataset": {
+          "precip_mm": "examples/data/event_train_daily_init.csv",
+          "pet_mm": "examples/data/event_train_daily_init.csv"
+        }
+      }
+    },
+    {
+      "id": "event_val",
+      "role": "val",
+      "dataset": {
+        "precip_mm": "examples/data/event_val_hourly.csv",
+        "pet_mm": "examples/data/event_val_hourly.csv",
+        "inflow_cms": "examples/data/event_val_hourly.csv"
+      },
+      "initialization": {
+        "dataset": {
+          "precip_mm": "examples/data/event_val_daily_init.csv",
+          "pet_mm": "examples/data/event_val_daily_init.csv"
+        }
+      }
+    }
+  ],
+  "save_model": {
+    "id": "xaj_hourly_demo_v1"
+  }
+}

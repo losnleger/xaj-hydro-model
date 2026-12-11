@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.1",
+  "status": "development_only_not_a_trained_model",
+  "optimizer": "DE/rand/1/bin",
+  "objective": "1-NSE on training period only",
+  "updating": "deferred",
+  "boundary_repair": "uniform_resample_per_violating_dimension",
+  "random_algorithm": "Park-Miller-16807-int64-mod-2147483647",
+  "seed": 12345,
+  "population_size": 80,
+  "max_evaluations": 16000,
+  "mutation_factor": 0.7,
+  "crossover_probability": 0.9,
+  "stop_rule": "evaluation_budget_only_no_convergence_claim",
+  "parameter_bounds": null,
+  "validation_data_used_by_optimizer": false,
+  "note": "Optimizer reference only; the service reads calibration from the selected startup config. Review all example bounds and budgets for a new basin; see docs/model_notes.md."
+}

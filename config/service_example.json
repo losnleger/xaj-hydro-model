@@ -1,0 +1,69 @@
+{
+  "schema_version": "0.1",
+  "purpose": "synthetic example configuration; not a recommended parameterization",
+  "basin_id": "basin_demo",
+  "basin_name": "Synthetic example basin",
+  "model_variant": "xaj_daily_3source_linear_v1",
+  "time-step": "d",
+  "time_step_seconds": 86400,
+  "state_names": ["WU", "WL", "WD", "F", "FR", "XS", "XI", "XG"],
+  "validation_scope": "synthetic_api_control_example_only",
+  "professional_acceptance": "per_model_record",
+  "area_km2": 5.0,
+  "area_basis": "synthetic example value for API smoke tests only",
+  "latitude_deg": 35.0,
+  "pet_method": "provided_or_oudin",
+  "calendar_utc_offset_minutes": 480,
+  "calendar_basis": "synthetic example fixed UTC+08 calendar",
+  "latent_heat_mj_kg": 2.45,
+  "forcing_table": {
+    "time_column": "time",
+    "value_columns": {
+      "precip_mm": "precip_mm",
+      "pet_mm": "pet_mm",
+      "temp_c": "temp_c",
+      "inflow_cms": "inflow_cms",
+      "outflow_cms": "outflow_cms",
+      "water_level_m": "water_level_m"
+    },
+    "date_only_calendar": "calendar_day",
+    "date_only_timezone": "+08:00"
+  },
+  "initial_state": [0, 0, 0, 0, 0, 0, 0, 0],
+  "initial_state_basis": "synthetic dry initial state for the example only",
+  "parameter_names": ["K", "B", "IM", "UM", "LM", "DM", "C", "SM", "EX", "KI", "KG", "CS", "CI", "CG"],
+  "initial_parameters": [1, 0.3, 0.02, 15, 85, 20, 0.14, 20, 1.5, 0.35, 0.35, 0.2, 0.7, 0.985],
+  "lower": [0.5, 0.1, 0, 5, 50, 10, 0.05, 10, 0.5, 0.05, 0.05, 0, 0.4, 0.9],
+  "upper": [1.5, 0.6, 0.15, 30, 120, 60, 0.3, 40, 2.5, 0.45, 0.45, 0.8, 0.95, 0.999],
+  "parameter_bounds_basis": "illustrative search box for synthetic control examples; not a universal recommendation",
+  "calibration": {
+    "population_size": 12,
+    "max_evaluations": 120,
+    "seed": 12345,
+    "mutation_factor": 0.7,
+    "crossover_probability": 0.9
+  },
+  "hourly_calibration": {
+    "parameter_semantics": "native_hourly",
+    "objective": "mean_event_duration_weighted_1_minus_nse",
+    "tune_parameters": ["SM", "EX", "KI", "KG", "CS", "CI", "CG"],
+    "lower": [0.5, 0.1, 0, 5, 50, 10, 0.05, 0.1, 0.1, 0.00001, 0.000001, 0, 0.4, 0.9],
+    "upper": [1.5, 0.6, 0.15, 30, 120, 60, 0.3, 80, 3, 0.12, 0.08, 0.99, 0.9999, 0.99999],
+    "parameter_bounds_basis": "illustrative native-hourly box for synthetic API control examples only",
+    "initialization": "independent candidate daily-equivalent replay followed by native hourly drivers",
+    "acceptance": "pending independent hourly forecast validation"
+  },
+  "reservoir": {
+    "config_id": "reservoir_demo_v001",
+    "curve_path": "examples/data/reservoir_curve_synthetic.csv",
+    "water_level_datum": "synthetic arbitrary datum for API examples only",
+    "design_flood_level_m": 110.0,
+    "other_net_volume_m3_per_step": 0,
+    "other_net_basis": "explicit synthetic zero-net-exchange scenario; not measured reservoir loss"
+  },
+  "warnings": [
+    "All example forcing, parameters, area and reservoir curve are synthetic and provide API smoke coverage only.",
+    "A real basin requires reviewed area, calendar, PET policy, initial state, parameter bounds and independent observations.",
+    "Reservoir water levels use provided outflow and a synthetic H-V curve; no dispatch rules or gate-opening relation are included."
+  ]
+}

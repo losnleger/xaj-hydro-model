@@ -1,0 +1,17 @@
+{
+  "time-step": "d",
+  "warmup": true,
+  "warmup-time": 2,
+  "train-start-time": "2020-01-03T00:00:00+08:00",
+  "train-end-time": "2020-02-10T00:00:00+08:00",
+  "val-start-time": "2020-02-10T00:00:00+08:00",
+  "val-end-time": "2020-02-20T00:00:00+08:00",
+  "dataset": {
+    "precip_mm": "examples/data/daily_synthetic.csv",
+    "pet_mm": "examples/data/daily_synthetic.csv",
+    "inflow_cms": "examples/data/daily_synthetic.csv"
+  },
+  "save_model": {
+    "id": "xaj_daily_demo_v1"
+  }
+}
